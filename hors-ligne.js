@@ -1,8 +1,8 @@
 const dedicated='https://trstnmnr.github.io/de-fil-en-fil/';
 if(!['localhost','127.0.0.1','[::1]'].includes(self.location.hostname)&&self.registration.scope!==dedicated)throw Error('Adresse inattendue');
-const scope=self.registration.scope,prefix='dff-offline-'+scope+'#',version=prefix+'26d2c31a2418';
+const scope=self.registration.scope,prefix='dff-offline-'+scope+'#',version=prefix+'55e000375a06';
 const assets=['./index.html','./icon-180.png','./icon-192.png','./icon-512.png','./app.webmanifest'];
-const integrity={"./app.webmanifest": "6ea484b1f708c9c93bdefd3a33eea72c73914a99ee7670ce0de9ebb8f7063e40", "./icon-180.png": "c9fc245b56e317bb218cf9e4bf357e38e5fa3c37ed7427f08690ff81de7d2d42", "./icon-192.png": "017fd41aace740bed10f6a0494add4860cc3d6da68d2120b0fde4a251852f6ea", "./icon-512.png": "ef3eb00a1f92b7d2d60fe098cbec92e0060fe34519f47e147cd0692695f9ae74", "./index.html": "bd759ccaac041bfde13c5ffac21e6c3be45b5f56e4707736e48b5d59b0f74027"};
+const integrity={"./icon-180.png": "c9fc245b56e317bb218cf9e4bf357e38e5fa3c37ed7427f08690ff81de7d2d42", "./app.webmanifest": "6ea484b1f708c9c93bdefd3a33eea72c73914a99ee7670ce0de9ebb8f7063e40", "./icon-192.png": "017fd41aace740bed10f6a0494add4860cc3d6da68d2120b0fde4a251852f6ea", "./index.html": "8f94ab1be1c600a85bbcdcd18dbcedee18112b575b8903c9a31a8b5b6f550896", "./icon-512.png": "ef3eb00a1f92b7d2d60fe098cbec92e0060fe34519f47e147cd0692695f9ae74"};
 const url=path=>new URL(path,scope).href;
 // Le document hors ligne doit reproduire exactement la livraison vérifiée par son empreinte.
 // Certains serveurs ajoutent des éléments autour du document. Ne mettre en cache
