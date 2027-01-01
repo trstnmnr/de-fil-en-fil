@@ -1,8 +1,8 @@
 const dedicated='https://trstnmnr.github.io/de-fil-en-fil/';
 if(!['localhost','127.0.0.1','[::1]'].includes(self.location.hostname)&&self.registration.scope!==dedicated)throw Error('Adresse inattendue');
-const scope=self.registration.scope,prefix='dff-offline-'+scope+'#',version=prefix+'9f29cddbab75';
+const scope=self.registration.scope,prefix='dff-offline-'+scope+'#',version=prefix+'d044a42b9ced';
 const assets=['./index.html','./icon-180.png','./icon-192.png','./icon-512.png','./app.webmanifest'];
-const integrity={"./icon-180.png": "c9fc245b56e317bb218cf9e4bf357e38e5fa3c37ed7427f08690ff81de7d2d42", "./app.webmanifest": "6ea484b1f708c9c93bdefd3a33eea72c73914a99ee7670ce0de9ebb8f7063e40", "./icon-192.png": "017fd41aace740bed10f6a0494add4860cc3d6da68d2120b0fde4a251852f6ea", "./index.html": "ea1c782b27e19e0834c286ba76c0c65a13b58e1468c7959b98e0ea98d6177246", "./icon-512.png": "ef3eb00a1f92b7d2d60fe098cbec92e0060fe34519f47e147cd0692695f9ae74"};
+const integrity={"./icon-180.png": "c9fc245b56e317bb218cf9e4bf357e38e5fa3c37ed7427f08690ff81de7d2d42", "./app.webmanifest": "6ea484b1f708c9c93bdefd3a33eea72c73914a99ee7670ce0de9ebb8f7063e40", "./icon-192.png": "017fd41aace740bed10f6a0494add4860cc3d6da68d2120b0fde4a251852f6ea", "./index.html": "14c820b839490e23eb9d84c0dfdfc0445a887b52ec5a8801cb616df4b57cb0d3", "./icon-512.png": "ef3eb00a1f92b7d2d60fe098cbec92e0060fe34519f47e147cd0692695f9ae74"};
 const url=path=>new URL(path,scope).href;
 // Le document hors ligne doit reproduire exactement la livraison vérifiée par son empreinte.
 // Certains serveurs ajoutent des éléments autour du document. Ne mettre en cache
@@ -42,4 +42,28 @@ self.addEventListener('fetch',event=>{
  const match=assets.find(a=>new URL(a,scope).pathname===u.pathname);
  if(!match&&u.pathname!==new URL(scope).pathname)return;
  event.respondWith(caches.open(version).then(c=>c.match(url(match||'./index.html'))).then(r=>r||fetch(req)))
+});
+
+// Seule la fenêtre Fil qui demande la bascule sera rechargée, par le lecteur.
+self.addEventListener('message',event=>{
+ const source=event.source,port=event.ports[0];
+ if(!port||!source||source.type!=='window'||!['top-level','none'].includes(source.frameType)||
+    ![scope,url('./index.html')].includes(source.url.split(/[?#]/)[0])||event.origin!==self.location.origin)return;
+ if(event.data==='fil-version'){
+  port.postMessage({rev:version.slice(prefix.length),release:'V3.4.1'});return
+ }
+ if(event.data?.apply!==version.slice(prefix.length))return;
+ event.waitUntil((async()=>{
+  try{
+   const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+   if(clients.some(c=>c.id!==source.id&&c.url.startsWith(scope))){port.postMessage('windows');return}
+   if(!await caches.has(version))throw Error();
+   const c=await caches.open(version);
+   await Promise.all(assets.map(async path=>{
+    const r=await c.match(url(path));
+    if(!r?.ok||await empreinte(await r.arrayBuffer())!==integrity[path])throw Error()
+   }));
+   port.postMessage('ready');if(self.registration.waiting)await self.skipWaiting()
+  }catch{port.postMessage('incomplete')}
+ })())
 });
